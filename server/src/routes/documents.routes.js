@@ -5,8 +5,11 @@ import * as documents from '../controllers/documents.controller.js';
 
 const router = Router();
 
-router.use(requireAuth); // everything below needs a valid token, checked before the file is read
+router.use(requireAuth);
 
+router.post('/', uploadPdf, documents.uploadDocument);
+router.get('/', documents.listDocuments);
+router.delete('/:id', documents.deleteDocument);
 router.post('/preview', uploadPdf, documents.previewPdf);
 
 export default router;

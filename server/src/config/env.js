@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 const schema = z.object({
+    MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(1500),
+    DNS_SERVERS: z.string().optional(),
+    CHUNK_SIZE: z.coerce.number().int().min(200).default(900),
+  CHUNK_OVERLAP: z.coerce.number().int().min(0).default(150),
     MAX_UPLOAD_MB: z.coerce.number().positive().default(10),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().min(1).default('1d'),
@@ -11,7 +15,11 @@ const schema = z.object({
     .string()
     .startsWith('mongodb', 'MONGODB_URI must start with mongodb:// or mongodb+srv://'),
   MONGODB_DB: z.string().min(1).default('documind'),
-});
+})
+.refine((v) => v.CHUNK_OVERLAP <= v.CHUNK_SIZE / 2, {
+    message: 'CHUNK_OVERLAP must be at most half of CHUNK_SIZE',
+    path: ['CHUNK_OVERLAP'],
+  });
 
 const result = schema.safeParse(process.env);
 

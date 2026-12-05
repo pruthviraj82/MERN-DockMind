@@ -1,13 +1,25 @@
 import app from './app.js';
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
+import dns from 'node:dns';
+import { warmUpEmbeddings } from './services/embedding.service.js';
 
+
+if (env.DNS_SERVERS) {
+  dns.setServers(env.DNS_SERVERS.split(',').map((s) => s.trim()).filter(Boolean));
+  console.log(`Using DNS servers: ${dns.getServers().join(', ')}`);
+}
 async function start() {
   try {
     await connectDB();
-  } catch (err) {
+    } catch (err) {
     console.error('Could not connect to MongoDB:', err.message);
-    console.error('Check MONGODB_URI, the database user password, and the Atlas Network Access list.');
+    if (err.syscall === 'querySrv') {
+      console.error('The DNS lookup for your mongodb+srv address failed.');
+      console.error('Set DNS_SERVERS in .env, or use a standard mongodb:// connection string.');
+    } else {
+      console.error('Check MONGODB_URI, the database user password, and the Atlas Network Access list.');
+    }
     process.exit(1);
   }
 
@@ -23,6 +35,10 @@ async function start() {
     }
     process.exit(1);
   });
+    // Load the embedding model in the background so the first upload is fast
+  warmUpEmbeddings()
+    .then(() => console.log('Embedding model ready'))
+    .catch((err) => console.warn('Embedding model not ready yet:', err.message));
 
   // Close things cleanly when you press Ctrl+C or the host stops the app
   const shutdown = (signal) => {
