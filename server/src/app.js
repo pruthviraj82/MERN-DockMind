@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { dbState } from './config/db.js';
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/health', (req, res) => {
   res.json({
     status: 'ok',
+    database: dbState(),
     environment: env.NODE_ENV,
     uptimeSeconds: Math.round(process.uptime()),
     time: new Date().toISOString(),
