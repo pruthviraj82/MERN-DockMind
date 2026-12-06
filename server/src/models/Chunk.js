@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import { EMBEDDING_DIMENSIONS } from '../config/constants.js';
 import { EMBEDDING_DIMENSIONS, VECTOR_INDEX_NAME } from '../config/constants.js';
 
 const chunkSchema = new mongoose.Schema(
@@ -25,6 +24,7 @@ const chunkSchema = new mongoose.Schema(
 
 // Serves "delete or list all chunks of one document"
 chunkSchema.index({ documentId: 1, chunkIndex: 1 });
+
 // Describes the Atlas vector index. A script creates it (see scripts/createVectorIndex.js).
 chunkSchema.searchIndex({
   name: VECTOR_INDEX_NAME,
