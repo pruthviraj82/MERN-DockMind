@@ -1,6 +1,7 @@
 import { retrieve } from './retrieval.service.js';
 import { generateAnswer } from './llm.service.js';
 import { buildMessages, UNKNOWN_ANSWER } from './prompt.service.js';
+import { standaloneQuestion } from './rewrite.service.js';
 
 export { UNKNOWN_ANSWER };
 
@@ -20,23 +21,27 @@ export const saidUnknown = (answer) =>
     .toLowerCase()
     .startsWith("i don't know based on the provided documents");
 
-// Search and prompt building, shared by the normal and the streaming routes
-export async function prepare({ userId, question, history, topK }) {
-  const results = await retrieve({ userId, question, topK });
+// Rewrite, search and prompt building, shared by the normal and the streaming routes
+export async function prepare({ userId, question, history = [], topK }) {
+  const searchQuestion = await standaloneQuestion(question, history);
+  const rewrittenQuestion = searchQuestion !== question ? searchQuestion : null;
+
+  const results = await retrieve({ userId, question: searchQuestion, topK });
   const relevant = results.filter((result) => result.relevant);
 
   // Nothing close enough: do not spend tokens asking the AI
-  if (relevant.length === 0) return { unknown: true };
+  if (relevant.length === 0) return { unknown: true, rewrittenQuestion };
 
   const { messages, usedChunks } = buildMessages({ question, chunks: relevant, history });
-  return { unknown: false, messages, sources: usedChunks.map(toSource) };
+  return { unknown: false, messages, sources: usedChunks.map(toSource), rewrittenQuestion };
 }
 
 export async function answerQuestion(params) {
   const prepared = await prepare(params);
+  const { rewrittenQuestion } = prepared;
 
   if (prepared.unknown) {
-    return { answer: UNKNOWN_ANSWER, sources: [], usage: null, model: null };
+    return { answer: UNKNOWN_ANSWER, sources: [], usage: null, model: null, rewrittenQuestion };
   }
 
   const { answer, model, usage } = await generateAnswer(prepared.messages);
@@ -47,5 +52,6 @@ export async function answerQuestion(params) {
     sources: saidUnknown(answer) ? [] : prepared.sources,
     usage,
     model,
+    rewrittenQuestion,
   };
 }

@@ -7,6 +7,7 @@ const sourceSchema = new mongoose.Schema(
     chunkIndex: Number,
     page: Number,
     score: Number,
+        excerpt: String,
   },
   { _id: false }
 );

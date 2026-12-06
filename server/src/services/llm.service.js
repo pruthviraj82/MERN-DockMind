@@ -31,24 +31,24 @@ function failureToHttpError(err) {
   return new HttpError(502, 'The AI service is unavailable right now. Please try again.');
 }
 
-const baseParams = (model, messages) => ({
+const baseParams = (model, messages, overrides = {}) => ({
   model,
   messages,
-  temperature: env.LLM_TEMPERATURE,
-  max_tokens: env.LLM_MAX_TOKENS,
+  temperature: overrides.temperature ?? env.LLM_TEMPERATURE,
+  max_tokens: overrides.maxTokens ?? env.LLM_MAX_TOKENS,
 });
 
 // maxRetries 0: our own fallback loop handles retries, so waits do not stack up
 const requestOptions = (signal) => ({ timeout: env.LLM_TIMEOUT_MS, maxRetries: 0, signal });
 
-export async function generateAnswer(messages) {
+export async function generateAnswer(messages, overrides = {})  {
   const llm = getClient();
   let lastError;
 
   for (const model of models) {
     try {
       const completion = await llm.chat.completions.create(
-        baseParams(model, messages),
+                baseParams(model, messages, overrides),
         requestOptions()
       );
 

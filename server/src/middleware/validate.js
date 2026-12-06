@@ -2,7 +2,7 @@ import { HttpError } from '../utils/httpError.js';
 
 // validate(schema) returns a middleware that checks req.body
 export const validate = (schema) => (req, res, next) => {
-  const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req.body ?? {});
 
   if (!result.success) {
     const message = result.error.issues

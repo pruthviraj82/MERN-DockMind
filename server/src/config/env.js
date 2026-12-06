@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const schema = z.object({
+    REWRITE_FOLLOWUPS: z.stringbool().default(true),
     LLM_BASE_URL: z.string().min(1).default('https://openrouter.ai/api/v1'),
   LLM_API_KEY: z.string().optional(),
   LLM_MODELS: z.string().min(1).default('google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free'),

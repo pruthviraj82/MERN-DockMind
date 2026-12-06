@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.routes.js';
 import documentsRoutes from './routes/documents.routes.js';
 import searchRoutes from './routes/search.routes.js';
 import chatRoutes from './routes/chat.routes.js';
+import conversationsRoutes from './routes/conversations.routes.js';
 
 
 const app = express();
@@ -30,6 +31,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentsRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/conversations', conversationsRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

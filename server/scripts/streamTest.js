@@ -1,5 +1,6 @@
 // Usage: node scripts/streamTest.js "<token>" "your question"
-const [token, question] = process.argv.slice(2);
+// Usage: node scripts/streamTest.js "<token>" "your question" ["<conversationId>"]
+const [token, question, conversationId] = process.argv.slice(2);
 
 if (!token || !question) {
   console.log('Usage: node scripts/streamTest.js "<token>" "your question"');
@@ -10,7 +11,7 @@ const startedAt = Date.now();
 const response = await fetch('http://localhost:5000/api/chat/stream', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-  body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, ...(conversationId && { conversationId }) }),
 });
 
 if (!response.ok) {
