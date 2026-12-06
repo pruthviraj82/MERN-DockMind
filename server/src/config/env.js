@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 const schema = z.object({
+    TOP_K: z.coerce.number().int().min(1).max(20).default(5),
+  MIN_SCORE: z.coerce.number().min(0).max(1).default(0.58),
     MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(1500),
     DNS_SERVERS: z.string().optional(),
     CHUNK_SIZE: z.coerce.number().int().min(200).default(900),

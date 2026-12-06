@@ -6,6 +6,7 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { dbState } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import documentsRoutes from './routes/documents.routes.js';
+import searchRoutes from './routes/search.routes.js';
 
 
 const app = express();
@@ -26,6 +27,7 @@ app.get('/health', (req, res) => {
 app.get('/boom', async () => { throw new Error('test error'); });
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentsRoutes);
+app.use('/api/search', searchRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -9,7 +9,8 @@
     "start": "node src/server.js",
     "smoke:db": "node --env-file=.env scripts/dbSmokeTest.js",
     "test": "node --test",
-        "smoke:embed": "node scripts/embeddingSmokeTest.js"
+        "smoke:embed": "node scripts/embeddingSmokeTest.js",
+            "index:vector": "node --env-file=.env scripts/createVectorIndex.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
