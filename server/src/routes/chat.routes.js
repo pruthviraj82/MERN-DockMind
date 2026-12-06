@@ -7,5 +7,6 @@ import * as chat from '../controllers/chat.controller.js';
 const router = Router();
 
 router.post('/', requireAuth, validate(chatSchema), chat.chat);
+router.post('/stream', requireAuth, validate(chatSchema), chat.chatStream);
 
 export default router;

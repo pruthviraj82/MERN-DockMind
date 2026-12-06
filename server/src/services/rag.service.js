@@ -2,6 +2,8 @@ import { retrieve } from './retrieval.service.js';
 import { generateAnswer } from './llm.service.js';
 import { buildMessages, UNKNOWN_ANSWER } from './prompt.service.js';
 
+export { UNKNOWN_ANSWER };
+
 const toSource = (chunk) => ({
   documentId: chunk.documentId,
   documentName: chunk.documentName,
@@ -12,28 +14,37 @@ const toSource = (chunk) => ({
 });
 
 // Models may use a curly apostrophe, so normalize before comparing
-const saidUnknown = (answer) =>
+export const saidUnknown = (answer) =>
   answer
     .replace(/[\u2018\u2019]/g, "'")
     .toLowerCase()
     .startsWith("i don't know based on the provided documents");
 
-export async function answerQuestion({ userId, question, history, topK }) {
+// Search and prompt building, shared by the normal and the streaming routes
+export async function prepare({ userId, question, history, topK }) {
   const results = await retrieve({ userId, question, topK });
   const relevant = results.filter((result) => result.relevant);
 
   // Nothing close enough: do not spend tokens asking the AI
-  if (relevant.length === 0) {
+  if (relevant.length === 0) return { unknown: true };
+
+  const { messages, usedChunks } = buildMessages({ question, chunks: relevant, history });
+  return { unknown: false, messages, sources: usedChunks.map(toSource) };
+}
+
+export async function answerQuestion(params) {
+  const prepared = await prepare(params);
+
+  if (prepared.unknown) {
     return { answer: UNKNOWN_ANSWER, sources: [], usage: null, model: null };
   }
 
-  const { messages, usedChunks } = buildMessages({ question, chunks: relevant, history });
-  const { answer, model, usage } = await generateAnswer(messages);
+  const { answer, model, usage } = await generateAnswer(prepared.messages);
 
   return {
     answer,
     // If the AI said it does not know, the sources would only confuse the reader
-    sources: saidUnknown(answer) ? [] : usedChunks.map(toSource),
+    sources: saidUnknown(answer) ? [] : prepared.sources,
     usage,
     model,
   };
