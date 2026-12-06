@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
 const schema = z.object({
+    LLM_BASE_URL: z.string().min(1).default('https://openrouter.ai/api/v1'),
+  LLM_API_KEY: z.string().optional(),
+  LLM_MODELS: z.string().min(1).default('google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free'),
+  LLM_TEMPERATURE: z.coerce.number().min(0).max(2).default(0.1),
+  LLM_MAX_TOKENS: z.coerce.number().int().positive().default(700),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
+  MAX_CONTEXT_CHARS: z.coerce.number().int().positive().default(7000),
+  HISTORY_MESSAGES: z.coerce.number().int().min(0).max(20).default(6),
     TOP_K: z.coerce.number().int().min(1).max(20).default(5),
   MIN_SCORE: z.coerce.number().min(0).max(1).default(0.58),
     MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(1500),
