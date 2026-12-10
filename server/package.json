@@ -8,7 +8,7 @@
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node src/server.js",
     "smoke:db": "node --env-file=.env scripts/dbSmokeTest.js",
-    "test": "node --test",
+        "test": "node --env-file=.env --test",
     "smoke:embed": "node scripts/embeddingSmokeTest.js",
     "index:vector": "node --env-file=.env scripts/createVectorIndex.js"
   },
@@ -17,6 +17,7 @@
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
@@ -24,5 +25,8 @@
     "openai": "^7.71.0",
     "unpdf": "^2.2.3",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }

@@ -9,9 +9,10 @@ import documentsRoutes from './routes/documents.routes.js';
 import searchRoutes from './routes/search.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import conversationsRoutes from './routes/conversations.routes.js';
-
+import { apiLimiter } from './middleware/rateLimit.js';
 
 const app = express();
+app.disable('x-powered-by'); // Express sends this header by default; no reason to advertise it
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN }));
@@ -27,6 +28,7 @@ app.get('/health', (req, res) => {
   });
 });
 app.get('/boom', async () => { throw new Error('test error'); });
+app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentsRoutes);
 app.use('/api/search', searchRoutes);
