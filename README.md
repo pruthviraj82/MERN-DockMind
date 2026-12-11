@@ -245,11 +245,20 @@ The free plan sleeps when idle, so the first request after a pause can take 30 t
 
 ## 16. Code0 Experience
 
-Code0 was used as an AI coding assistant to review the project. Each report is saved as a PDF in `docs/code0-activities/`. I checked the findings against the code myself.
+Code0 was used as an AI coding assistant inside VS Code. Each activity has a PDF report in `docs/code0-activities/`. I checked Code0's findings against the code myself.
 
 | Activity | What was done | Outcome | Report |
 |---|---|---|---|
-| Activity 2 | *(write one line about this activity)* | *(outcome)* | [PDF](docs/code0-activities/activity-2/) |
-| Activity 3: API error handling review | Reviewed the error handler, validation, auth, rate limit and HttpError flow | Understood how errors travel to one central handler. Found duplicate route registrations and some service errors returning 500. No code was changed in this activity. | [PDF](docs/code0-activities/activity-3/activity-3-api-error-handling-review.pdf) |
-| Activity 4: MongoDB validation review | Reviewed Mongoose schemas, Zod validators and duplicate-key handling | Confirmed strong validation, hidden sensitive fields and correct indexes. Noted minor gaps such as password rules. | [PDF](docs/code0-activities/activity-4/) |
-| Activity 1 and 5 | *(add after you complete them)* | *(outcome)* | |
+| 1. Architecture and login flow | Asked Code0 to explain the repository and trace a login request from the React page to MongoDB and back | Clear map of client and server files and the full login path. No code changed. | [PDF](docs/code0-activities/activity-1/) |
+| 2. Slow-login message | Asked Code0 to show "Server is waking up, please wait" when login takes more than 2.5 seconds | Changed only `LoginPage.jsx`. A review step caught a state-reset bug, which was fixed. The frontend build passed. | [PDF](docs/code0-activities/activity-2/) |
+| 3. API error handling review | Reviewed the error handler, validation, auth, rate limiting and HttpError flow | Errors flow to one central handler. Found duplicate route registrations and some service errors returning 500. No code changed. | [PDF](docs/code0-activities/activity-3/activity-3-api-error-handling-review.pdf) |
+| 4 and 5 | *(add after you complete them)* | | |
+
+### Code0 review of the whole application
+
+Code0 reviewed the full project and gave it an overall score of **7 out of 10**. It praised the clean layered structure (route, controller, service), the central error handler, the secure login handling, Zod input validation, per-user data isolation and the streaming design.
+
+![Code0 review of the application](docs/code0-activities/code0-review.png)
+
+### Manual testing of Activity 2
+*(Write your real results here after testing: fast login, slow response, wrong password, successful login.)*
